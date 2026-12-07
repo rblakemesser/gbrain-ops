@@ -12,6 +12,8 @@ LOG_ROOT="${GBRAIN_OPS_LOG_ROOT:-$HERE/logs}"
 RECENT_DAYS="${GBRAIN_OPS_RECENT_DAYS:-7}"
 LOCK_DIR="$HERE/.fresh-sync.lock"
 
+# Use this interpreter's dependencies, never the scheduler's site-packages.
+export PYTHONPATH="$GBRAIN_OPS_REPO/src"
 umask 077
 mkdir -p "$LOG_ROOT"
 chmod 700 "$LOG_ROOT"
@@ -23,8 +25,7 @@ trap 'rm -rf "$LOCK_DIR"' EXIT
 
 "$WHATSAPP_PYTHON" "$HERE/whatsapp_collector.py" recent --days "$RECENT_DAYS" \
   >"$LOG_ROOT/collector-latest.log" 2>&1
-PYTHONPATH="$GBRAIN_OPS_REPO/src${PYTHONPATH:+:$PYTHONPATH}" \
-  "$OWNER_PYTHON" "$GBRAIN_OPS_REPO/scripts/reconcile_archive.py" \
+"$OWNER_PYTHON" "$GBRAIN_OPS_REPO/scripts/reconcile_archive.py" \
   --credentials "$GBRAIN_OWNER_CREDENTIALS" \
   --root "$HERE/brain/daily" \
   --receipt-root "$RECEIPT_ROOT" \
