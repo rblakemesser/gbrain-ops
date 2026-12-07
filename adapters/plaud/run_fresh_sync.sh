@@ -22,6 +22,8 @@ MAX_RECORDINGS="${GBRAIN_OPS_MAX_RECORDINGS:-20}"
 COLLECTION_TIMEOUT_SECONDS="${GBRAIN_OPS_PLAUD_COLLECTION_TIMEOUT_SECONDS:-900}"
 LOCK_DIR="$HERE/.fresh-sync.lock"
 
+# Use this interpreter's dependencies, never the scheduler's site-packages.
+export PYTHONPATH="$GBRAIN_OPS_REPO/src"
 umask 077
 mkdir -p "$LOG_ROOT"
 chmod 700 "$LOG_ROOT"
@@ -63,8 +65,7 @@ print(
 ' "$HERE/sync-summary.json" "$RUN_STARTED_AT_NS" >&2
 fi
 RECONCILE_STATUS=0
-if PYTHONPATH="$GBRAIN_OPS_REPO/src${PYTHONPATH:+:$PYTHONPATH}" \
-  "$OWNER_PYTHON" "$GBRAIN_OPS_REPO/scripts/reconcile_archive.py" \
+if "$OWNER_PYTHON" "$GBRAIN_OPS_REPO/scripts/reconcile_archive.py" \
   --credentials "$GBRAIN_OWNER_CREDENTIALS" \
   --root "$HERE/brain" \
   --receipt-root "$RECEIPT_ROOT" \
